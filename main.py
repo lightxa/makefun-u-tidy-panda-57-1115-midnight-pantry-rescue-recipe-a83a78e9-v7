@@ -1,10 +1,6 @@
-"""Midnight pantry rescue recipe card entry.
+"""Midnight pantry rescue recipe card entry."""
 
-Writes one recipe card to /output/entry.txt, falling back to a local
-output folder when /output is not writable (local testing).
-"""
-
-import os
+from pathlib import Path
 
 ENTRY = """MIDNIGHT RED LENTIL COCONUT DAL (one pot, no soaking)
 Serves 1 in 18 minutes. Creamy, warming, forgiving.
@@ -13,22 +9,23 @@ Need: 100 g red lentils, rinsed; 300 ml water (1 to 3 ratio); 100 ml tinned coco
 2. Add lentils and water. Simmer 12 minutes, stirring twice, until lentils collapse into thick porridge.
 3. Stir in coconut milk, salt and frozen greens. Cook 2 minutes until wilted and dal coats a spoon.
 4. Off heat: lemon and chilli. Rest 1 minute. Eat over rice, toast, or straight from the pot.
-Pro tip: red lentils break down on purpose, so never undercook them; if dal thickens too far, splash in hot water 2 tbsp at a time until it pours like soup again.
-"""
+Pro tip: red lentils break down on purpose, so never undercook them; if dal thickens too far, splash in hot water 2 tbsp at a time until it pours like soup again."""
+
+
+def validate(entry: str) -> None:
+    if not 600 <= len(entry) <= 950:
+        raise ValueError("Recipe card must stay between 600 and 950 characters")
+    for required in ("Need:", "Pro tip:", "1 to 3 ratio"):
+        if required not in entry:
+            raise ValueError(f"Recipe card is missing {required}")
 
 
 def main() -> None:
-    text = ENTRY.strip() + "\n"
-    assert 600 <= len(text) <= 950, len(text)
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text)
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        with open("output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(text)
+    validate(ENTRY)
+    output_dir = Path("/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+    print(len(ENTRY))
 
 
 if __name__ == "__main__":
